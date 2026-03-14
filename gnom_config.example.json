@@ -1,0 +1,48 @@
+{
+  "repo_path": "./my-repo",
+  "output_dir": "./gnom-output",
+  "languages": ["go", "typescript", "python"],
+  "skip_patterns": [
+    "**/*.pb.go",
+    "**/*.min.js",
+    "**/generated/**",
+    "**/vendor/**"
+  ],
+  "max_workers": 0,
+  "incremental": false,
+
+  "enrichment": {
+    "enabled": true,
+    "provider": "anthropic",
+    "api_key": "${ANTHROPIC_API_KEY}",
+    "model": "claude-3-sonnet-20240229",
+    "min_score": 6,
+    "concurrency": 4,
+    "token_budget": 4000,
+    "prompt_template": "",
+    "output_validation": {
+      "required_fields": ["why_exists", "inputs", "outputs"]
+    }
+  },
+
+  "hooks": {
+    "post_parse": {
+      "type": "external",
+      "command": "node",
+      "args": ["./hooks/filter-nodes.js"],
+      "timeout_s": 60
+    },
+    "post_build": null,
+    "custom_score": {
+      "type": "external",
+      "command": "python",
+      "args": ["./hooks/custom-score.py"],
+      "timeout_s": 30
+    },
+    "concurrency": {
+      "post_parse": 1,
+      "post_build": 1,
+      "post_enrich": 4
+    }
+  }
+}
